@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: credit-service
+
+  datasource:
+      url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/credit_db}
+      username: ${SPRING_DATASOURCE_USERNAME:postgres}
+      password: ${SPRING_DATASOURCE_PASSWORD:123456}
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/seu-realm 
+          jwk-set-uri: http://localhost:8080/realms/seu-realm/protocol/openid-connect/certs
+
+server:
+  port: 8082
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/ 
+  instance:
+    instance-id: ${spring.application.name}:${random.value}
+
+mq:
+  exchanges:
+    analysis: credit.analysis
+    notification: notification.exchange
+  routing-keys:
+    fraud-check: credit.routingKey
+    notify-received: notification.received.rk
+    notify-finished: notification.finished.rk

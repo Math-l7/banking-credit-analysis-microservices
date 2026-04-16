@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: api-gateway
+server:
+  port: 8070
+
+cloud: 
+  gateway:
+    routes:
+      id: customer-service
+      uri: lb://CUSTOMER-SERVICE
+      predicates:
+        - Path=/customer/**
+
+      id: customer-service
+      uri: lb://CREDIT-SERVICE
+      predicates:
+        - Path=/credit-analysis/**
+        - Path=/user-limits/**
+
+  
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

@@ -1,0 +1,136 @@
+services:
+  # --- INFRAESTRUTURA ---
+  eureka-server:
+    build: ./eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - banco-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBIT_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBIT_PASS}
+    networks:
+      - banco-network
+
+  # --- BANCOS DE DADOS ---
+  db-customer:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=${CUSTOMER_DB_USER}
+      - POSTGRES_PASSWORD=${CUSTOMER_DB_PASS}
+      - POSTGRES_DB=customer_db
+    networks:
+      - banco-network
+
+  db-credit:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=${CREDIT_DB_USER}
+      - POSTGRES_PASSWORD=${CREDIT_DB_PASS}
+      - POSTGRES_DB=credit_db
+    networks:
+      - banco-network
+
+  db-fraud:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=${FRAUD_DB_USER}
+      - POSTGRES_PASSWORD=${FRAUD_DB_PASS}
+      - POSTGRES_DB=fraud_db
+    networks:
+      - banco-network
+
+  # --- SERVIÇOS ---
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8070:8070"
+    environment:
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=${EUREKA_URL}
+    depends_on:
+      - eureka-server
+    networks:
+      - banco-network
+
+  customer-service:
+    build: ./customer-service
+    environment:
+      - SPRING_DATASOURCE_URL=${CUSTOMER_DB_URL}
+      - SPRING_DATASOURCE_USERNAME=${CUSTOMER_DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${CUSTOMER_DB_PASS}
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=${EUREKA_URL}
+    depends_on:
+      - db-customer
+      - eureka-server
+    networks:
+      - banco-network
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:22.0.1
+    command: start-dev
+    ports:
+      - "8080:8080"
+    environment:
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+    networks:
+      - banco-network
+
+  notification-service:
+    build: ./notification-service
+    environment:
+      - SPRING_RABBITMQ_HOST=${RABBIT_HOST}
+      - SPRING_RABBITMQ_USERNAME=${RABBIT_USER}
+      - SPRING_RABBITMQ_PASSWORD=${RABBIT_PASS}
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=${EUREKA_URL}
+    depends_on:
+      - rabbitmq
+      - eureka-server
+    networks:
+      - banco-network
+
+  credit-service:
+    build: ./credit-service
+    environment:
+      - SPRING_DATASOURCE_URL=${CREDIT_DB_URL}
+      - SPRING_DATASOURCE_USERNAME=${CREDIT_DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${CREDIT_DB_PASS}
+      - SPRING_RABBITMQ_HOST=${RABBIT_HOST}
+      - SPRING_RABBITMQ_USERNAME=${RABBIT_USER}
+      - SPRING_RABBITMQ_PASSWORD=${RABBIT_PASS}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=${KEYCLOAK_ISSUER}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=${KEYCLOAK_JWKS}
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=${EUREKA_URL}
+    depends_on:
+      - db-credit
+      - rabbitmq
+      - eureka-server
+    networks:
+      - banco-network
+
+  fraud-service:
+    build: ./fraud-service
+    environment:
+      - SPRING_DATASOURCE_URL=${FRAUD_DB_URL}
+      - SPRING_DATASOURCE_USERNAME=${FRAUD_DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${FRAUD_DB_PASS}
+      - SPRING_RABBITMQ_HOST=${RABBIT_HOST}
+      - SPRING_RABBITMQ_USERNAME=${RABBIT_USER}
+      - SPRING_RABBITMQ_PASSWORD=${RABBIT_PASS}
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=${EUREKA_URL}
+    depends_on:
+      - db-fraud
+      - rabbitmq
+      - eureka-server
+    networks:
+      - banco-network
+
+networks:
+  banco-network:
+    driver: bridge

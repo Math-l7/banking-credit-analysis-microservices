@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: notification-service
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+server:
+  port: 8084
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/ 
+  instance:
+    instance-id: ${spring.application.name}:${random.value}
+
+mq:
+  queues:
+    received: notification.received.queue
+    finished: notification.finished.queue
+    consumed: notification.consumed.queue
+    released: notification.released.queue

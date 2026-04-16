@@ -1,0 +1,26 @@
+# Security
+.env
+
+# Java / Maven
+target/
+*.jar
+*.war
+.mvn/
+mvnw
+mvnw.cmd
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# Docker
+docker-data/
+
+# OS
+.DS_Store
+Thumbs.db
