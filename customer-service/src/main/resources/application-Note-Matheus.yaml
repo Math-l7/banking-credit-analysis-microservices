@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: customer-service
+
+server:
+  port: 8081
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    instance: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+
+
+    
+ # security:
+ #   oauth2:
+ #     resourceserver:
+ #       jwt:
+ #         # URL do Keycloak + o Realm que você vai criar no painel dele
+ #         issuer-uri: http://localhost:8080/realms/ms-bank 
+ #         # Opcional (ajuda na performance para baixar as chaves públicas)
+ #         jwk-set-uri: http://localhost:8080/realms/ms-bank/protocol/openid-connect/certs
+ #Acima o keycloak sendo registrado.
