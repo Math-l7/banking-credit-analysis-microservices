@@ -1,29 +1,68 @@
-# Banking Credit Analysis Microservices 🏦 🛡️
+# Banking Credit Analysis Microservices
 
-Sistema distribuído de alta escalabilidade para gestão de clientes e processamento de propostas de crédito. O projeto aplica padrões modernos de arquitetura de microsserviços para garantir isolamento, segurança e processamento assíncrono.
+A distributed financial application designed for customer management, credit proposal processing and fraud analysis.
 
-## 🚀 Tecnologias Utilizadas
+Built with Java, Spring Boot and Spring Cloud, the project explores microservices architecture, asynchronous messaging, centralized authentication and independent data persistence.
 
-- **Linguagem:** Java 17
-- **Framework:** Spring Boot 3.x
-- **Spring Cloud:** Eureka Server (Discovery), Spring Cloud Gateway (Routing), OpenFeign (Communication).
-- **Mensageria:** RabbitMQ (Processamento assíncrono entre Crédito, Fraude e Notificação).
-- **Segurança:** Keycloak (OAuth2, JWT, Role-Based Access Control).
-- **Banco de Dados:** PostgreSQL (Estratégia de *Database per Service*).
-- **Containerização:** Docker & Docker Compose.
+## Tech Stack
 
-## 🏗️ Arquitetura do Sistema
+| Area | Technologies |
+|---|---|
+| Backend | Java 17, Spring Boot 3.x |
+| Distributed Systems | Spring Cloud, Eureka, Spring Cloud Gateway, OpenFeign |
+| Messaging | RabbitMQ |
+| Security | Keycloak, OAuth2, JWT, RBAC |
+| Database | PostgreSQL |
+| Infrastructure | Docker, Docker Compose |
 
-O sistema foi desenhado seguindo os princípios de **Cloud Native**, garantindo que cada serviço seja independente:
+## System Architecture
 
-1.  **API Gateway:** Ponto único de entrada, responsável pelo roteamento e segurança.
-2.  **Customer Service:** Gestão de dados cadastrais dos clientes.
-3.  **Credit Service:** Core business que recebe propostas e orquestra o fluxo de análise.
-4.  **Fraud Service:** Worker assíncrono que valida riscos de fraude via RabbitMQ.
-5.  **Notification Service:** Serviço reativo que processa alertas aos usuários.
-6.  **Service Discovery (Eureka):** Gerencia a localização de todas as instâncias.
+The application follows a microservices architecture, separating business responsibilities into independent services.
 
+| Service | Responsibility |
+|---|---|
+| API Gateway | Centralized entry point and request routing |
+| Customer Service | Customer registration and management |
+| Credit Service | Credit proposal processing and analysis orchestration |
+| Fraud Service | Asynchronous fraud risk analysis |
+| Notification Service | Asynchronous notification processing |
+| Service Discovery | Service registration and discovery through Eureka |
 
----
-Desenvolvido por **Matheus Luiz Roza Rodrigues**
+## Technical Highlights
+
+- **Microservices architecture:** separation of business domains into independent services.
+- **Asynchronous communication:** RabbitMQ integration between credit, fraud and notification services.
+- **Service discovery:** dynamic service registration and discovery using Eureka.
+- **API Gateway:** centralized request routing through Spring Cloud Gateway.
+- **Inter-service communication:** synchronous communication using OpenFeign.
+- **Authentication and authorization:** centralized identity management using Keycloak, OAuth2, JWT and role-based access control.
+- **Database per Service:** independent PostgreSQL persistence for business services.
+- **Containerization:** environment management using Docker and Docker Compose.
+
+## Architectural Decisions
+
+The project explores architectural patterns commonly used in distributed financial applications:
+
+- Database per Service.
+- API Gateway.
+- Service Discovery.
+- Message-driven communication.
+- Centralized identity management.
+- Separation of business responsibilities.
+
+## Future Improvements
+
+- Implement distributed tracing and centralized logging.
+- Expand automated unit and integration test coverage.
+- Introduce resilience patterns and fault tolerance.
+- Improve message reliability and idempotency.
+- Implement CI/CD pipelines.
+- Deploy the distributed environment to AWS.
+
+## Author
+
+**Matheus Luiz Roza Rodrigues**
+
+Computer Science student and software developer.
+
 [LinkedIn](https://www.linkedin.com/in/matheus-luiz-05a3a237b/) | [GitHub](https://github.com/Math-l7)
